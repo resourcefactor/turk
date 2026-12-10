@@ -64,7 +64,8 @@
 						<br>
 					{% } %}
 
-					{% if(data[i].remarks) { %}
+					{% if(data[i].auto_remarks) { %}
+					{% } else if(data[i].remarks) { %}
 						{%= __("Remarks") %}: {%= data[i].remarks %}
 					{% } else if(data[i].bill_no) { %}
 						{%= __("Supplier Invoice No") %}: {%= data[i].bill_no %}
