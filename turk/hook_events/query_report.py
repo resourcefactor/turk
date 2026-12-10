@@ -62,16 +62,22 @@ def run(report_name, filters=None, user=None, ignore_prepared_report=False, cust
 
 		# Payment Entries without Custom Remarks carry ERPNext's auto text
 		# ("Amount ... received from ... Transaction reference no ... dated ...");
-		# flag them so the print format can leave the Remarks cell empty.
+		# flag them so the print format shows only the Cheque/Reference No and Date instead.
 		pe_names = {r.get("voucher_no") for r in rows if r.get("voucher_type") == "Payment Entry" and r.get("voucher_no")}
 		if pe_names:
-			auto = set(
-				frappe.get_all(
-					"Payment Entry", filters={"name": ["in", list(pe_names)], "custom_remarks": 0}, pluck="name"
+			auto = {
+				d.name: d
+				for d in frappe.get_all(
+					"Payment Entry",
+					filters={"name": ["in", list(pe_names)], "custom_remarks": 0},
+					fields=["name", "reference_no", "reference_date"],
 				)
-			)
+			}
 			for r in rows:
-				if r.get("voucher_type") == "Payment Entry" and r.get("voucher_no") in auto:
+				pe = r.get("voucher_type") == "Payment Entry" and auto.get(r.get("voucher_no"))
+				if pe:
 					r["auto_remarks"] = 1
+					r["pe_reference_no"] = pe.reference_no
+					r["pe_reference_date"] = pe.reference_date
 
 	return result

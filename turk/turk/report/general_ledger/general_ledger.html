@@ -65,6 +65,12 @@
 					{% } %}
 
 					{% if(data[i].auto_remarks) { %}
+						{% if(data[i].pe_reference_no) { %}
+							{%= __("Cheque/Reference No") %}: {%= data[i].pe_reference_no %}
+						{% } %}
+						{% if(data[i].pe_reference_date) { %}
+							{% if(data[i].pe_reference_no) { %}<br>{% } %}{%= __("Cheque/Reference Date") %}: {%= frappe.datetime.str_to_user(data[i].pe_reference_date) %}
+						{% } %}
 					{% } else if(data[i].remarks) { %}
 						{%= __("Remarks") %}: {%= data[i].remarks %}
 					{% } else if(data[i].bill_no) { %}
